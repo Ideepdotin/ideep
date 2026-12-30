@@ -5,13 +5,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip
+      - name: Unzip & Fix Hidden Files
         run: |
           unzip -o "*.zip"
           if [ ! -f "gradlew" ]; then
             SUBDIR=$(find . -maxdepth 2 -name "gradlew" -printf "%h\n" | head -n 1)
-            [ -n "$SUBDIR" ] && cp -r "$SUBDIR"/* .
+            if [ -n "$SUBDIR" ]; then
+              cp -r "$SUBDIR"/* .
+              cp -r "$SUBDIR"/.[!.]* . 2>/dev/null || true
+            fi
           fi
+          [ ! -f ".env.example" ] && echo "GEMINI_API_KEY=your_api_key_here" > .env.example
+          [ ! -f ".env" ] && cp .env.example .env
       - uses: actions/setup-java@v4
         with:
           java-version: '17'
